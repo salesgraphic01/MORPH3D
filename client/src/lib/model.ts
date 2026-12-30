@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { t, type Locale } from "@/lib/i18n";
 
 export type ModelReport = {
   triangles: number;
@@ -13,7 +14,7 @@ export type ModelReport = {
   printable: boolean;
 };
 
-export async function parseModelFile(file: File): Promise<THREE.Object3D> {
+export async function parseModelFile(file: File, locale: Locale = "zh-TW"): Promise<THREE.Object3D> {
   const extension = file.name.split(".").pop()?.toLowerCase();
   const buffer = await file.arrayBuffer();
 
@@ -45,7 +46,7 @@ export async function parseModelFile(file: File): Promise<THREE.Object3D> {
     });
   }
 
-  throw new Error("不支援的檔案格式。請上傳 STL、OBJ、GLB、3MF 或 FBX 檔案。");
+  throw new Error(t(locale, "不支援的檔案格式。請上傳 STL、OBJ、GLB、3MF 或 FBX 檔案。"));
 }
 
 function canonicalVertex(position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, index: number) {
@@ -60,7 +61,7 @@ function canonicalVertex(position: THREE.BufferAttribute | THREE.InterleavedBuff
  * glTF/GLB uses metres; STL/OBJ/FBX are treated as millimetres by convention.
  * Other format/unit conventions still need confirmation before production.
  */
-export function inspectModel(object: THREE.Object3D, sourceFormat = "mm"): ModelReport {
+export function inspectModel(object: THREE.Object3D, sourceFormat = "mm", locale: Locale = "zh-TW"): ModelReport {
   object.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(object);
   const dimensions = new THREE.Vector3();
@@ -128,13 +129,13 @@ export function inspectModel(object: THREE.Object3D, sourceFormat = "mm"): Model
   const minDimension = Math.min(x, y, z);
   const warnings: string[] = [];
 
-  if (meshCount === 0 || triangles === 0) warnings.push("模型沒有可列印的三角網格。");
-  if (maxDimension > 220) warnings.push("模型超出 220 mm 標準列印範圍；請確認縮放或拆件需求。");
-  if (triangles > 0 && minDimension < 0.25) warnings.push("模型有極薄或接近零的尺寸，可能需要加厚後再列印。");
-  if (degenerateRatio > 0.02) warnings.push("發現退化或面積為零的三角面，建議先修復網格。");
-  if (openEdges > 0) warnings.push(`抽查網格發現 ${openEdges.toLocaleString()} 條開放邊界；封閉性需進一步確認。`);
-  if (nonManifoldEdges > 0) warnings.push(`抽查網格發現 ${nonManifoldEdges.toLocaleString()} 條非流形邊界，建議修復後再試。`);
-  if (!checkedTopology) warnings.push("模型較大，網格封閉性採抽樣檢查；此結果不是製造前的專業切片保證。");
+  if (meshCount === 0 || triangles === 0) warnings.push(t(locale, "模型沒有可列印的三角網格。"));
+  if (maxDimension > 220) warnings.push(t(locale, "模型超出 220 mm 標準列印範圍；請確認縮放或拆件需求。"));
+  if (triangles > 0 && minDimension < 0.25) warnings.push(t(locale, "模型有極薄或接近零的尺寸，可能需要加厚後再列印。"));
+  if (degenerateRatio > 0.02) warnings.push(t(locale, "發現退化或面積為零的三角面，建議先修復網格。"));
+  if (openEdges > 0) warnings.push(t(locale, "抽查網格發現 {count} 條開放邊界；封閉性需進一步確認。", { count: openEdges.toLocaleString(locale) }));
+  if (nonManifoldEdges > 0) warnings.push(t(locale, "抽查網格發現 {count} 條非流形邊界，建議修復後再試。", { count: nonManifoldEdges.toLocaleString(locale) }));
+  if (!checkedTopology) warnings.push(t(locale, "模型較大，網格封閉性採抽樣檢查；此結果不是製造前的專業切片保證。"));
 
   const printable =
     meshCount > 0 &&

@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Box, Maximize2, RotateCcw, ScanEye, Sparkles, ZoomIn } from "lucide-react";
+import { t, type Locale } from "@/lib/i18n";
 
 type ModelViewerProps = {
   model: THREE.Object3D | null;
   modelName: string;
   onPickModel: () => void;
+  locale: Locale;
 };
 
 type ViewerRuntime = {
@@ -39,7 +41,7 @@ function restyleModel(object: THREE.Object3D, wireframe: boolean) {
   });
 }
 
-export default function ModelViewer({ model, modelName, onPickModel }: ModelViewerProps) {
+export default function ModelViewer({ model, modelName, onPickModel, locale }: ModelViewerProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const runtimeRef = useRef<ViewerRuntime | null>(null);
   const [wireframe, setWireframe] = useState(false);
@@ -160,29 +162,29 @@ export default function ModelViewer({ model, modelName, onPickModel }: ModelView
   const resetView = () => setResetCounter((count) => count + 1);
 
   return (
-    <section className="viewer-card" aria-label="Three.js 3D 模型檢視器">
+    <section className="viewer-card" aria-label={t(locale, "Three.js 3D 模型檢視器")}>
       <div className="viewer-topline">
-        <div className="viewer-live"><span className="live-dot" /> 互動 3D 預覽</div>
+        <div className="viewer-live"><span className="live-dot" /> {t(locale, "互動 3D 預覽")}</div>
         <span className="viewer-format"><Box size={13} /> {modelName}</span>
       </div>
       <div className="viewer-stage" ref={mountRef}>
-        <div className="viewer-hint"><ScanEye size={15} /> 拖曳旋轉 · 滾輪縮放</div>
+        <div className="viewer-hint"><ScanEye size={15} /> {t(locale, "拖曳旋轉 · 滾輪縮放")}</div>
         <div className="viewer-actions">
-          <button type="button" title="重設視角" aria-label="重設視角" onClick={resetView}><RotateCcw size={17} /></button>
-          <button type="button" title={wireframe ? "切換實體顯示" : "切換線框顯示"} aria-label="切換線框顯示" className={wireframe ? "active" : ""} onClick={() => setWireframe((value) => !value)}><Box size={17} /></button>
-          <button type="button" title="自動旋轉" aria-label="切換自動旋轉" className={autoRotate ? "active" : ""} onClick={() => setAutoRotate((value) => !value)}><Sparkles size={17} /></button>
-          <button type="button" title="重新置中" aria-label="重新置中模型" onClick={resetView}><ZoomIn size={17} /></button>
+          <button type="button" title={t(locale, "重設視角")} aria-label={t(locale, "重設視角")} onClick={resetView}><RotateCcw size={17} /></button>
+          <button type="button" title={wireframe ? t(locale, "切換實體顯示") : t(locale, "切換線框顯示")} aria-label={t(locale, "切換線框顯示")} className={wireframe ? "active" : ""} onClick={() => setWireframe((value) => !value)}><Box size={17} /></button>
+          <button type="button" title={t(locale, "自動旋轉")} aria-label={t(locale, "切換自動旋轉")} className={autoRotate ? "active" : ""} onClick={() => setAutoRotate((value) => !value)}><Sparkles size={17} /></button>
+          <button type="button" title={t(locale, "重新置中")} aria-label={t(locale, "重新置中模型")} onClick={resetView}><ZoomIn size={17} /></button>
         </div>
-        <button type="button" className="viewer-expand" title="最大化預覽" onClick={() => mountRef.current?.requestFullscreen?.()}><Maximize2 size={17} /><span className="sr-only">最大化預覽</span></button>
+        <button type="button" className="viewer-expand" title={t(locale, "最大化預覽")} onClick={() => mountRef.current?.requestFullscreen?.()}><Maximize2 size={17} /><span className="sr-only">{t(locale, "最大化預覽")}</span></button>
         {!model && (
           <div className="viewer-empty">
             <div className="viewer-empty-icon"><Box size={23} /></div>
-            <strong>上傳模型，即刻旋轉檢視</strong>
-            <button type="button" onClick={onPickModel}>選擇 3D 模型</button>
+            <strong>{t(locale, "上傳模型，即刻旋轉檢視")}</strong>
+            <button type="button" onClick={onPickModel}>{t(locale, "選擇 3D 模型")}</button>
           </div>
         )}
       </div>
-      <div className="viewer-footer"><span><i className="viewer-cube" /> 單位：mm（GLB 依 glTF 換算；其他格式按 mm 推定）</span><span>WebGL · Three.js</span></div>
+      <div className="viewer-footer"><span><i className="viewer-cube" /> {t(locale, "單位：mm（GLB 依 glTF 換算；其他格式按 mm 推定）")}</span><span>WebGL · Three.js</span></div>
     </section>
   );
 }
